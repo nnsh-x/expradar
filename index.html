@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>탐험 레이더 (ExpRadar)</title>
+<meta name="description" content="오픈월드 게임의 미니맵과 월드 지도 위에 아직 남은 상자, 알, 퍼즐의 위치를 표시하는 비공식 Windows 프로그램">
+<meta property="og:title" content="탐험 레이더">
+<meta property="og:description" content="아직 남은 상자, 알, 퍼즐을 게임 미니맵과 월드 지도 위에 바로 표시합니다.">
+<meta property="og:image" content="https://expradar.nnsh.xyz/map_silver.webp">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    color-scheme: light;
+    --text: #222;
+    --dim: #666;
+    --line: #e2e2e2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: var(--text);
+    font: 17px/1.7 Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  main, footer { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  h1, h2, h3, p, figure, ul, ol, dl, dd { margin: 0; padding: 0; }
+  h1 { font-size: clamp(40px, 7vw, 68px); line-height: 1.1; letter-spacing: -.03em; }
+  h2 { font-size: 28px; line-height: 1.3; letter-spacing: -.02em; margin-bottom: 24px; }
+  h3 { font-size: 19px; line-height: 1.4; }
+  a { color: inherit; text-underline-offset: 3px; }
+  a:hover { color: #000; }
+  a:focus-visible { outline: 3px solid #888; outline-offset: 3px; }
+  img { display: block; max-width: 100%; height: auto; }
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  .dim { color: var(--dim); }
+  .small { font-size: 14px; }
+
+  .hero { border: 0; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 28px 48px; margin-bottom: 40px; }
+  .name { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; color: var(--dim); }
+  .name img { width: 44px; height: 44px; }
+  .lead { margin-top: 20px; font-size: 20px; line-height: 1.6; max-width: 28em; }
+  .get { display: inline-block; padding: 14px 28px; border-radius: 10px; background: var(--text); color: #fff; font-weight: 700; font-size: 18px; text-decoration: none; }
+  .get:hover { background: #000; color: #fff; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .split img { width: 100%; border-radius: 12px; }
+  figcaption { margin-top: 12px; }
+  .list { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 48px; }
+  .list dt { font-weight: 700; font-size: 19px; }
+  .list dd { color: var(--dim); }
+
+  .games { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .games img { border-radius: 12px; aspect-ratio: 5 / 3; object-fit: cover; margin-bottom: 18px; }
+  .games ul { list-style: none; margin-top: 10px; color: var(--dim); }
+  .games li { padding: 7px 0; border-top: 1px solid var(--line); }
+  .games li:first-child { border-top: 0; }
+
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .notes ol, .notes ul { padding-left: 1.3em; color: var(--dim); }
+  .notes li + li { margin-top: 8px; }
+  .notes b { color: var(--text); }
+
+  footer { padding-bottom: 56px; color: var(--dim); font-size: 14px; }
+  footer::before { content: ""; display: block; border-top: 1px solid var(--line); margin-bottom: 32px; }
+  footer p + p { margin-top: 6px; }
+
+  @media (max-width: 760px) {
+    .split, .list, .games, .notes { grid-template-columns: 1fr; }
+    section { padding: 52px 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="top">
+      <div>
+        <p class="name"><img src="icon.svg" alt="" width="44" height="44">ExpRadar</p>
+        <h1>탐험 레이더</h1>
+        <p class="lead">지도를 따로 켜고 볼 필요 없이 게임 미니맵과 월드 지도 위에 탐험 요소를 바로 표시합니다.</p>
+      </div>
+      <a class="get" href="https://github.com/nnsh-x/expradar/releases/latest/download/expradar.exe">Windows용 다운로드</a>
+    </div>
+    <div class="split">
+      <figure>
+        <img src="split_promilia.webp" width="1000" height="1200" alt="아주르 프로밀리아 게임 화면 왼쪽 위의 미니맵에 바로 표시된 탐험 도전과, 가장자리에 화살표와 거리로 표시된 먼 곳들">
+        <figcaption>미니맵 예시(아주르 프로밀리아)</figcaption>
+      </figure>
+      <figure>
+        <img src="split_silver.webp" width="1000" height="1200" alt="실버 팰리스의 월드 지도 위에 종류별 색으로 표시된 위치들">
+        <figcaption>월드 지도 예시(실버 팰리스)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>기능</h2>
+    <dl class="list">
+      <div><dt>미니맵 표시</dt><dd>주변의 추적 요소를 미니맵 위에 표시하고, 가까운 위치의 방향과 거리를 알려 줍니다.</dd></div>
+      <div><dt>월드 지도 표시</dt><dd>월드 지도 전체 또는 캐릭터 주변 범위에서 추적 요소를 표시할 수 있습니다. 마우스 우클릭으로 수동 체크할 수 있습니다.</dd></div>
+      <div><dt>종류별 선택</dt><dd>추적 항목을 분류별로 골라 표시할 수 있습니다. 설정은 게임마다 따로 저장됩니다.</dd></div>
+      <div><dt>자동 체크(실험적 기능)</dt><dd>아이템이나 상자, 퍼즐, 도전 등의 화면 상태로부터 자동으로 체크합니다.</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>지원하는 게임</h2>
+    <div class="games">
+      <div>
+        <img src="map_promilia.webp" width="1400" height="792" alt="아주르 프로밀리아 새싹 골짜기 지도에 표시된 알과 상자">
+        <h3>아주르 프로밀리아</h3>
+        <ul>
+          <li>알, 보물상자, 키보 퍼즐, 탐험 도전</li>
+          <li>별의 선율, 우미, 촬영 포인트, 성맥 노드 · 간이 노드</li>
+        </ul>
+      </div>
+      <div>
+        <img src="city_silver.webp" width="1400" height="840" alt="실버 팰리스 실버니아 전체 지도에 표시된 상자와 퍼즐">
+        <h3>실버 팰리스</h3>
+        <ul>
+          <li>보물상자, 금고, 우체통, 분실 소포</li>
+          <li>퍼즐, 전투·과제, 기억 궁전 수집품, 서브퀘스트, 사고 압핀</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div>
+      <h2>시작하기</h2>
+      <ol>
+        <li>다운로드한 <b>expradar.exe</b>를 실행합니다. 관리자 권한은 필요 없습니다.</li>
+        <li>지원하는 게임을 실행하면 자동으로 인식합니다. 최초 인식 시 필요한 데이터를 다운로드합니다.</li>
+        <li>필요한 설정과 항목을 조절합니다.</li>
+      </ol>
+      <p class="small dim" style="margin-top:18px">서명되지 않은 프로그램이라 처음 실행할 때 "Windows의 PC 보호" 창이 나올 수 있습니다. "추가 정보"를 누르고 "실행"을 선택하면 됩니다.</p>
+    </div>
+    <div>
+      <h2>알아 두기</h2>
+      <ul>
+        <li><b>게임 화면만 읽습니다.</b> 게임 메모리나 파일을 건드리지 않고, 게임을 대신 조작하지 않습니다.</li>
+        <li><b>비공식 프로그램입니다.</b> 게임사와 관계가 없으며, 사용에 따른 책임은 사용자에게 있습니다.</li>
+        <li><b>위치가 조금 다를 수 있습니다.</b> 게임이 업데이트되면 데이터가 늦게 따라갈 수 있습니다.</li>
+        <li><b>문제가 생기면 알려 주세요.</b> <a href="https://github.com/nnsh-x/expradar/issues">GitHub 이슈</a>에 <code>%LOCALAPPDATA%\expradar</code> 폴더의 errors.txt를 함께 올려 주시면 원인을 찾기 쉽습니다.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>원작: <a href="https://azurpromilia.nexon.com/">아주르 프로밀리아</a> (© Manjuu, 국내 서비스: 넥슨) · <a href="https://silverpalace.elementagames.com/ko-kr">실버 팰리스</a> (© Elementa)</p>
+  <p>좌표: <a href="https://promilia.wiki">星原档案室</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ko">CC BY-NC 4.0</a>, 앱에 맞게 변환) · <a href="https://gucia-library.pages.dev">Gucia Library</a></p>
+  <p>탐험 레이더는 비공식 팬메이드 도구이며, 게임 이름과 이미지의 권리는 각 권리자에게 있습니다.</p>
+</footer>
+</body>
+</html>
